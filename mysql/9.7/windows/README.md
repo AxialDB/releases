@@ -100,6 +100,8 @@ SELECT customer_id, SUM(total) FROM your_db.orders_av GROUP BY customer_id;
 
 A table created here is also a table of the engine: the command line, ODBC, and JDBC query it under its AxialDB name, and one query there can join it with tables from other sources.
 
+A `SELECT` over AxialDB tables runs in the engine, written in MySQL's dialect as usual: MySQL's functions the engine spells otherwise (`GROUP_CONCAT`, `DATE_FORMAT`, `IF`, `YEAR`, `CAST(x AS SIGNED)`, ...) are translated first, and the answer is the engine's. **This is not the whole of MySQL's dialect:** the supported SQL is the engine's (Apache DataFusion's) and the listed translations, and a MySQL form outside them is refused, or has the engine's meaning. Run a report's statements on both tables and compare before you move it. The table of what is translated, and the meanings that are the engine's (text compares by its bytes, `1 / 2` is 0), are in `sql-dialect.md` and `reads.md` in the engine package.
+
 ## If something fails
 
 | What you see | What it usually means |
@@ -120,7 +122,10 @@ DROP FUNCTION IF EXISTS axialdb_init;
 DROP FUNCTION IF EXISTS axialdb_drop_view;
 DROP FUNCTION IF EXISTS axialdb_cdc_publish;
 DROP FUNCTION IF EXISTS axialdb_cdc_status;
+FLUSH TABLES;
 UNINSTALL PLUGIN axialdb;
 ```
+
+MySQL refuses the uninstall while it still uses the plugin: an AxialDB table it holds open or cached, or a statement on one that is running. `FLUSH TABLES` closes the cached tables; a running statement has to end first. No restart of MySQL is needed for it.
 
 Drop the AxialDB tables first (`DROP TABLE` of each). Then remove the two files from the plugin folder and `C:\ProgramData\AxialDB\mysql\axialdb-shim.toml`, and restart MySQL.

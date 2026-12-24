@@ -1,9 +1,10 @@
 # The engine's config: copy to C:\ProgramData\AxialDB\mysql\axialdb.toml
 # (the AxialDBEngine service starts the engine with --config and this path).
 # One [sources.<name>] entry per database the engine reads: a MySQL server
-# below, a MongoDB replica set commented out at the end. A MySQL server with
-# the AxialDB plugin has a small file of its own, axialdb-shim.toml, which
-# names its entry here; that file comes with the MySQL shim package.
+# below, a MongoDB replica set and a PostgreSQL server commented out at the
+# end. A MySQL server with the AxialDB plugin, or a PostgreSQL server with the
+# AxialDB extension, has a small file of its own, axialdb-shim.toml, which
+# names its entry here; that file comes with the server's shim package.
 # Live tables from MySQL: set user and capture_user under [sources.mysql] only after both accounts exist.
 # Free version terms: TERMS.md in this zip.
 
@@ -21,7 +22,11 @@ listen = "127.0.0.1:9742"
 database = "catalog.db"
 
 [retention]
-unused_days = 30
+# A table that no query has read for this many days is deleted, live tables
+# too. 36500 days is a hundred years: tables stay until you drop them. Set a
+# smaller number only to have unused tables removed by themselves. 0 is not
+# "off": it deletes every table at the next check.
+unused_days = 36500
 janitor_interval_secs = 3600
 dry_run = false
 
@@ -29,8 +34,15 @@ dry_run = false
 target_partitions = 0
 # How often captured changes are applied to live tables, on every source.
 live_apply_interval_secs = 1
-# How often the stored changes of live tables are checked for tidying.
+# How often every live table is checked for tidying, as a backstop: the
+# checks after each apply and after a quiet spell do the work.
 live_compact_interval_secs = 3600
+# A live table folds its changed rows into its base when the rows they hide
+# reach this percent of the table: reads there are about 25-30% slower.
+live_fold_hidden_pct = 1.0
+# A table quiet for this many seconds folds at a tenth of that, so a burst
+# is folded once it is over.
+live_fold_idle_secs = 60
 # Advanced: large transactions. The defaults need no change.
 # Capture passes a long transaction on in parts of this size.
 # part_max_rows = 10000
@@ -70,8 +82,8 @@ max_views = 5
 max_cdc_views = 2
 
 # Connections from other machines. With listen on 127.0.0.1 none of this is
-# needed: the MySQL server and the clients on this machine connect as they are.
-# To let a MySQL server or a client on another machine in, listen on an address
+# needed: the servers with a shim and the clients on this machine connect as
+# they are. To let a server or a client on another machine in, listen on an address
 # they can reach and set the secrets: client_secret here for the CLI, the SDK,
 # ODBC, and JDBC, and shim_secret under each [sources.<name>] whose server is
 # on another machine. The engine does not start listening beyond this machine
@@ -106,7 +118,8 @@ kind = "mysql"
 # every live table, also one created from inside MySQL, and it runs creates
 # and drops for 'axialdb create-table' and 'axialdb drop-table'. It needs
 # SELECT on the source tables and SHOW VIEW on the views a live query reads;
-# for the command line also CREATE, DROP, and INSERT. Not needed when only
+# on a server with the AxialDB plugin, for the command line, also CREATE,
+# DROP, and INSERT. Not needed when only
 # snapshot tables are created, and only from inside MySQL.
 host = "127.0.0.1"
 port = 3306
@@ -129,3 +142,20 @@ capture_server_id = 19001     # replication client id, unique among this server'
 # [sources.mongo]
 # kind = "mongo"
 # uri = "mongodb://axialdb:password@db1.example.com:27017,db2.example.com:27017/?replicaSet=rs0"
+
+# A PostgreSQL server (17.5 or newer, or 18), with or without the AxialDB
+# extension. user reads the source tables; capture_user streams the WAL for
+# live tables, with REPLICATION and no SELECT on the tables. Live tables need
+# wal_level = logical on the server. A server with the extension has a small
+# file of its own, axialdb-shim.toml, which names this entry; that file comes
+# with the Postgres shim package.
+# [sources.pg]
+# kind = "postgres"
+# host = "127.0.0.1"
+# port = 5432
+# database = "shop"          # what a table name without a database means
+# user = "axialdb"
+# password = ""
+# capture_user = "axialdb_cdc"
+# capture_password = ""
+# shim_secret = ""           # when the server with the extension is on another machine

@@ -1,0 +1,23 @@
+# AxialDB settings of this PostgreSQL server. Copy to C:\ProgramData\AxialDB\postgres\axialdb-shim.toml
+# and point the server at it: ALTER SYSTEM SET axialdb.config = 'C:/ProgramData/AxialDB/postgres/axialdb-shim.toml'
+# The extension reads this file and nothing of the engine's: the engine's config
+# (axialdb.toml) stays with the engine, on this machine or another.
+# The account the PostgreSQL service runs as must be able to read it.
+
+# The engine: host:port. 127.0.0.1:9742 when it runs on this machine.
+engine = "127.0.0.1:9742"
+# This server's [sources.<name>] entry in the engine's config.
+source = "pg"
+
+# Only when the engine is on another machine:
+# secret_file = "C:/ProgramData/AxialDB/postgres/shim.secret"   # holds this source's shim_secret
+# tls = true                                                     # encrypt the connection
+# tls_ca = "C:/ProgramData/AxialDB/postgres/engine-cert.pem"     # PEM file with the engine's certificate
+
+# How long a create or a query may wait for the engine, in seconds. 0 waits forever.
+query_timeout_secs = 300
+# After PostgreSQL has committed a CREATE TABLE, how long the extension keeps
+# trying to tell the engine to publish the table, in seconds.
+publish_retry_secs = 15
+# debug or trace adds the extension's own lines to the server's log.
+log_level = "info"

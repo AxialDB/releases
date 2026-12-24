@@ -1,0 +1,15 @@
+{
+  "axialdb_version": "7.0.0",
+  "product": "postgres-shim",
+  "postgres_majors": [
+    "17",
+    "18"
+  ],
+  "platform": "windows-x64",
+  "build_id": "20261223-003",
+  "artifact": "axialdb-postgres-shim-7.0.0-windows-x64.zip",
+  "sha256": "f5de1d71f3b1bdc7ab4a5e7ae9f24d5bb3868abc3eae606e4d52fe5c96f1b28f",
+  "released_at": "2026-12-24T00:00:00Z",
+  "github_release_tag": "postgres/v7.0.0",
+  "notes": "Postgres shim: the extension for PostgreSQL 17 (17.5 or later) and 18. Needs the engine 7.0.0. This download uses TERMS.md."
+}

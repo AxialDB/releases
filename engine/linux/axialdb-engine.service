@@ -15,6 +15,17 @@ RestartSec=5
 OOMScoreAdjust=500
 CPUWeight=50
 IOWeight=50
+# A stop closes every table, after the applies running then (at most
+# [engine] max_concurrent_applies). Killed before that, the next start
+# repairs each table's index file: 37 minutes for 334 tables on one hard
+# disk (HR load, 2026-11-18). The default 90 s is too short under load.
+TimeoutStopSec=600
+# No transparent huge pages (2 MB) for the engine: the allocator neither
+# asks for them nor lets the kernel give them. With them the engine was
+# slower and larger (PC lab, 2026-11-20: a live table's first copy 31.5 s
+# against 22.6 s, queries up to a third slower, and its memory at rest
+# grew by a quarter in five minutes). Take the line out to have them back.
+Environment=MIMALLOC_ALLOW_THP=0
 # A system account of its own, made by the install guide.
 User=axialdb
 

@@ -1,0 +1,11 @@
+{
+  "axialdb_version": "7.0.0",
+  "product": "engine",
+  "platform": "windows-x64",
+  "build_id": "20261224-001",
+  "artifact": "axialdb-engine-7.0.0-windows-x64.zip",
+  "sha256": "f230802b8afed5e87d0095befe875da9014aec9bb9711cf87938fb68888a9cbe",
+  "released_at": "2026-12-24T00:00:00Z",
+  "github_release_tag": "engine/v7.0.0",
+  "notes": "Free release. 5 tables, 2 of them live. Engine, command line, ODBC and JDBC drivers. This download uses TERMS.md."
+}

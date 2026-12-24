@@ -4,14 +4,16 @@ These terms are between **IT ART Inc.**, an Ontario corporation ("we", "us"), an
 
 ## License
 
-We grant you a free, non-exclusive, non-transferable license to install and run this download on your own systems, within the published caps: **5 views**, of which **2** may be live. The caps do not expire.
+We grant you a free, non-exclusive, non-transferable license to install and run this download on your own systems, within the published caps: **5 tables**, of which **2** may be live. The caps do not expire.
 
 A paid license file can raise the caps on this same download. It does not change these terms, and it does not add a warranty or a support obligation, unless a separate written agreement says so.
+
+A paid license covers one production engine. A test or staging engine needs a license of its own, of the same tier. Each paid license also covers one standby engine, installed and ready to make the tables again if the production machine is lost; a standby that serves reports while production runs needs its own license.
 
 ## What you may not do
 
 - Give copies of the binaries to anyone else, or host them for a third party.
-- Bypass the view caps or any other technical limit.
+- Bypass the table caps or any other technical limit.
 - Reverse engineer the binaries, except where the law does not allow this restriction.
 - Remove copyright or license notices.
 

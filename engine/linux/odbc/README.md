@@ -1,6 +1,6 @@
 # AxialDB ODBC driver
 
-A read-only ODBC driver for `axialdb-engine`. Tableau, Power BI, and any other ODBC program use it to list AxialDB tables and run `SELECT`.
+A read-only ODBC driver for `axialdb-engine`. Tableau, Power BI, Excel, and any other ODBC program use it to list AxialDB tables and run `SELECT`.
 
 64-bit only. The driver is registered under the name **AxialDB**.
 
@@ -44,8 +44,8 @@ BI tools show AxialDB schemas as databases. Without `DbIdentity` a connection li
 
 ```sql
 SELECT c.state, COUNT(*) AS order_lines
-FROM demo_perf.order_lines_av o
-JOIN mongo.customers c ON c.customer_id = o.customer_id
+FROM shop.order_lines_live o
+JOIN crm.customers_live c ON c.customer_id = o.customer_id
 GROUP BY c.state
 ```
 
@@ -67,11 +67,32 @@ Use a **Live** connection for large tables, so that the grouping runs in the eng
 
 Get Data, ODBC, with the connection string above (or a DSN). Power BI imports what it reads, so for a large or wide table give it a query that returns only the columns and rows the report needs (Advanced options, SQL statement).
 
+## Excel
+
+Excel for Windows, 64-bit (the 64-bit Office; 32-bit Office cannot load the driver). Excel for Mac and Excel on the web have no ODBC driver to load.
+
+**Get Data.** Data, Get Data, From Other Sources, From ODBC. Data source name: `(None)`; under Advanced options, Connection string: the string above. Pick tables in the navigator, or give a query under Advanced options, SQL statement. Like Power BI, Excel imports what it reads: for a large or wide table, give a query that returns only what the sheet needs. Data, Refresh All reads again.
+
+**Microsoft Query, the Data Connection Wizard, VBA and ADO** list or name DSNs. The install makes none: make one in ODBC Data Sources (64-bit), Add, AxialDB, or from PowerShell:
+
+```powershell
+Add-OdbcDsn -Name "AxialDB" -DriverName "AxialDB" -DsnType User -Platform 64-bit -SetPropertyValue @("Server=127.0.0.1", "Port=9742")
+```
+
+Microsoft Query, VBA and ADO read text in the Windows code page: a character the code page lacks shows as `?`. Get Data keeps every character.
+
+
+## SQL
+
+The driver takes ODBC's SQL: standard SQL with double quotes for names, ODBC's escapes (`{fn UCASE(s)}`, `{d '2024-06-01'}`, `{ts '2024-06-01 10:00:00'}`, at any depth) and ODBC's scalar functions, with the meanings of Microsoft's ODBC reference: `LENGTH` counts characters without trailing blanks, `LOG` is the natural logarithm, `WEEK` is the ISO week (1 to 53, Monday first), `TIMESTAMPDIFF` in months counts the month boundaries crossed. MySQL's names of those functions work too (`IF`, `DATE_FORMAT`, `GROUP_CONCAT`). Each is put into the engine's spelling and the engine runs the statement; a function the engine does not have is refused with the engine's message. The full list, and the engine's own functions, is in `sql-dialect.md` beside the engine.
+
+**Parameters.** A statement may hold `?` markers, bound with `SQLBindParameter` (or `SQLBindParam`) and sent with the statement, prepared or run directly, as many times as the program likes. A parameter means what its literal means in its place: the engine binds each value with its own type, so a timestamp beside a `DATE` column compares as a timestamp, as `TIMESTAMP '...'` there does, and text is text, as `'...'` is. A date, a time, or a timestamp is one when it is bound as one: its C structure, or text bound with a date or time SQL type. The driver takes input parameters, one set per run; output parameters, arrays of parameters (`SQL_ATTR_PARAMSET_SIZE` above 1), and values sent in parts with `SQLPutData` are refused with a message saying so, and `SQLDescribeParam` is not offered.
+
 ## Trace
 
 For a support question, the driver can write what a program asks of it to a file: set the environment variable `AXIALDB_ODBC_TRACE=1` (the file is `%TEMP%\axialdb_odbc_trace.log`, or the path in `AXIALDB_ODBC_TRACE_FILE`) for the program, then start it. Unset it afterwards; nothing the driver ships sets it.
 
 ## What the driver does not do
 
-- It does not write. `INSERT`, `UPDATE`, `DELETE`, and DDL are refused. Tables are created with the `axialdb` command line or in MySQL.
+- It does not write. `INSERT`, `UPDATE`, `DELETE`, and DDL are refused. Tables are created with the `axialdb` command line, or inside MySQL or PostgreSQL with a shim.
 - 32-bit programs cannot load it.

@@ -1,0 +1,17 @@
+{
+  "axialdb_version": "7.0.0",
+  "product": "mysql-shim",
+  "mysql_version": "9.7",
+  "mysql_patches": [
+    "9.7.0",
+    "9.7.1",
+    "9.7.2"
+  ],
+  "platform": "linux-x64",
+  "build_id": "20261223-003",
+  "artifact": "axialdb-mysql-shim-7.0.0-9.7-linux-x64.zip",
+  "sha256": "858af58cface20ea612483ef64cb1a19eba118dffa818bb24d2386157285acaf",
+  "released_at": "2026-12-24T00:00:00Z",
+  "github_release_tag": "mysql/9.7/v7.0.0",
+  "notes": "MySQL shim: the plugin for MySQL 9.7.0, 9.7.1, 9.7.2 and its bridge. Needs the engine 7.0.0. This download uses TERMS.md."
+}
