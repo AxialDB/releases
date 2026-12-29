@@ -1,5 +1,7 @@
 # AxialDB downloads
 
+**The releases listed here are deprecated.**
+
 Prebuilt AxialDB. This repository has no source code. The analytical engine is private. The MySQL binlog and MongoDB change-stream reader it uses, [ce-stream](https://github.com/AxialDB/ce-stream), is a separate open-source project.
 
 Website: [axialdb.com](https://axialdb.com/).
